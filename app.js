@@ -38,7 +38,6 @@ app.use(methodOverride("_method"));
 app.engine("ejs", ejsMate);
 app.use(express.static(path.join(__dirname, "/public")));
 
-
 const store = MongoStore.create({
   mongoUrl: dbUrl,
   crypto: {
@@ -46,7 +45,6 @@ const store = MongoStore.create({
      },
   touchAfter: 24 * 3600,
 });
-
 
 store.on("error", (err) => {
   console.log("ERROR in MONGO SESSION STORE", err);
@@ -75,16 +73,17 @@ const sessionOptions = {
        passport.deserializeUser(User.deserializeUser()); 
        
        app.use((req, res, next) =>{
-        console.log("req.user =", req.user);
+       // console.log("req.user =", req.user);
+
              res.locals.success = req.flash("success"); 
-            res.locals.error = req.flash("error");
-             res.locals.currUser = req.user;
+             res.locals.error = req.flash("error");
+             res.locals.currUser = req.user || null;
               next();
              });
-        
+             
   app.use("/listings", listingRouter); 
   app.use("/listings/:id/reviews" , reviewRouter);
-   app.use("/", userRouter); 
+  app.use("/", userRouter); 
 
 //Home page
 app.get("/", (req,res) => {
@@ -100,6 +99,7 @@ app.get("/", (req,res) => {
           });
            app.listen(8080,() => {
              console.log("server is listening to port8080"); });
+
 
 
              

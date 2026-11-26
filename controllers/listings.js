@@ -5,6 +5,7 @@ module.exports.index = async(req, res)=> {
         res.render("listings/index.ejs", {allListings});
     };
 
+    
 module.exports.renderNewForm = (req, res) => { 
     res.render("listings/new.ejs");
 };
@@ -82,9 +83,39 @@ module.exports.destroyListing = async(req, res)=> {
     };
     
 module.exports.searchListings = async(req,res) => {
-    const { q } = req.query;
+    const { q, sort } = req.query;
 
-    const allListings = await Listing.find({
+   //Search filter
+
+    let filter = {};
+
+    if (q) {
+        filter.$or = [
+            { title: { $regex: q, $options: "i" } },
+            { location: { $regex: q, $options: "i" } },
+            { country: { $regex: q, $options: "i" } }
+        ];
+    }
+
+    // Price sorting
+    let sortOption = {};
+
+    if (sort === "low") {
+        sortOption.price = 1;
+    } else if (sort === "high") {
+        sortOption.price = -1;
+    }
+
+    const allListings = await Listing.find(filter)
+        .sort(sortOption);
+
+    res.render("listings/index.ejs", {
+        allListings,
+        q,
+    });
+};
+
+  /*  const allListings = await Listing.find({
         $or: [
             { title: { $regex: q, $options: "i"}},
             { location: { $regex: q, $options: "i"}},
@@ -92,5 +123,9 @@ module.exports.searchListings = async(req,res) => {
         ]
     });
     res.render("listings/index.ejs", { allListings});
-};
+};*/           
+
+
+
+
 
